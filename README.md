@@ -1,103 +1,71 @@
-# KING-Windeck
-KING WINDECK 10 is an Android-based Windows emulator and virtual environment featuring Wine, DXVK, Vulkan, OpenGL, and a modern desktop-inspired interface.
-KING WINDECK 10
+<p align="center">
+  <img src="assets/qube.svg" alt="QubeVM" width="140"/>
+</p>
 
-A Windows-inspired Android Emulator & Virtual Environment
+<h1 align="center">QubeVM</h1>
 
-KING WINDECK 10 is an Android application designed to bring a desktop-style Windows experience to mobile devices. It combines an emulator and virtual environment in one application, with a modern interface inspired by Windows 11.
+<p align="center">A QEMU-based emulator and virtualizer for Android</p>
 
-🚀 Features
+<p align="center">
+  <a href="https://discord.gg/dZbQeakC6Y"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=ffffff&style=flat" alt="Discord"></a>
+</p>
 
-- 🖥️ Windows-inspired desktop interface
-- 🎨 Modern animations and visual effects
-- 🎮 Windows application and game compatibility through Wine-based components
-- ⚡ DXVK graphics translation support
-- 🧩 Vulkan and OpenGL support
-- 📁 Desktop-style file management
-- 🖱️ Mouse and keyboard input support
-- 🎮 External controller support (where implemented)
-- 📊 Performance and graphics configuration
-- 📱 Android-focused interface and optimization
+## What it does
 
-🎮 Graphics & Compatibility
+Emulates full virtual machines on Android, allowing you to install and run guest operating systems natively inside the app
 
-KING WINDECK 10 aims to support applications and games using different graphics technologies.
+QubeVM currently ships with **QEMU 11.2.0 and 7.2.22**, compiled natively for Android as a `.so` library without third-party wrappers
 
-Technology| Purpose
-OpenGL| Graphics rendering
-Vulkan| Modern graphics API
-DXVK| Direct3D to Vulkan translation
-Wine| Windows application compatibility
-Box64| ARM64 compatibility layer for x86_64 applications
+## Requirements
 
-Actual compatibility depends on the device, drivers, configuration, and included components.
+- **Android 11+**
+- **2 GB RAM minimum** (more depending on guest OS)
+- **64-bit CPU** (ARM64 or x86_64)
+- **Root (optional)** for KVM on custom kernels
 
-📱 System Requirements
+## Docs
 
-Recommended target configuration:
+For more information, check the [docs](https://qubevm.vercel.app/docs)
 
-- Android 64-bit device
-- ARM64 architecture
-- 6 GB RAM or more recommended
-- Vulkan-capable GPU recommended
-- Sufficient free storage
+## License
 
-🛠️ Project Goals
+This project is licensed under the **GNU General Public License v3.0**
+See [COPYING](COPYING) for more details
 
-The main goals of KING WINDECK 10 are:
+## Credits
 
-- Provide a desktop-like experience on Android.
-- Improve compatibility with Windows applications.
-- Support multiple graphics rendering technologies.
-- Deliver a smooth and responsive interface.
-- Bring emulator and virtual environment functionality together.
+QubeVM is a forked and improved version of the [Limbo PC Emulator](https://github.com/limboemu/limbo), however it depends on these projects too:
 
-📸 Screenshots
+- [qemu](https://github.com/qemu/qemu)
+- [glib](https://gitlab.gnome.org/GNOME/glib.git)
+- [virglrenderer](https://gitlab.freedesktop.org/virgl/virglrenderer)
+- [libepoxy](https://github.com/anholt/libepoxy)
+- [pixman](https://gitlab.freedesktop.org/pixman)
+- [libffi](https://github.com/libffi/libffi)
+- [libslirp](https://gitlab.freedesktop.org/slirp/libslirp)
+- [avnc](https://github.com/gujjwal00/avnc)
 
-Add your application screenshots here:
 
-screenshots/
-├── desktop.png
-├── start-menu.png
-├── settings.png
-└── emulator.png
+## ARM64 desktop guest performance preset
 
-📦 Installation
+New ARM64 virtual machines use a conservative phone-friendly baseline:
+- 2048 MB guest RAM (instead of the generic 64 MB constructor default)
+- 1 virtual CPU by default, avoiding forced SMP on experimental guests
+- 128 MB QEMU TCG translation-block cache when no custom value is selected
+- A modest scheduling boost for the VM worker thread
 
-1. Download the latest available APK release.
-2. Install it on a compatible Android device.
-3. Open KING WINDECK 10.
-4. Configure the available graphics and environment settings.
-5. Create or select an environment if supported by your build.
+Saved ARM64 profiles that still contain the old 64 MB default receive the same
+2 GB minimum at launch. Explicit RAM and TCG cache values above those defaults
+are preserved. This improves the baseline for ARM64 desktop guests such as
+LiberNT, but software CPU emulation remains the main performance limit when
+hardware virtualization is unavailable on the Android device.
 
-🔧 Development
 
-KING WINDECK 10 is an ongoing development project.
+## LiberNT / ARM64 performance
+See [the performance notes](docs/libernt-performance.md) for the conservative ARM64 starting profile and compatibility limits.
 
-The source code and project structure are maintained in this repository.
+## AdrenoTools Custom Vulkan Driver Support
 
-Contributions, bug reports, and suggestions are welcome.
+KING WINDECK 10 includes AdrenoTools-based custom Vulkan driver loading in the Vortek renderer. To import a compatible driver package, open the Vortek graphics configuration, use the AdrenoTools Driver import control, and select the driver's ZIP package. The package must include a JSON manifest with a valid `libraryName` entry and the referenced Vulkan library.
 
-⚠️ Disclaimer
-
-KING WINDECK 10 is an independent project and is not affiliated with, endorsed by, or associated with Microsoft.
-
-Windows, DirectX, Vulkan, Wine, DXVK, and Box64 are trademarks or projects belonging to their respective owners.
-
-Compatibility and performance are not guaranteed for every device or application.
-
-👑 Project
-
-Project Name: KING WINDECK 10
-
-Platform: Android
-
-Architecture: ARM64
-
-Category: Emulator / Virtual Environment
-
----
-
-⭐ Support the Project
-
-If you like KING WINDECK 10, consider giving this repository a star!
+The `System` option keeps the Android device's default Vulkan driver. Custom drivers are optional and should only be selected when they are compatible with the device GPU and Android version. AdrenoTools is a developer-side driver-loading library; it does not make an incompatible GPU driver compatible.
